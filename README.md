@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FinFlow — Personal Finance Tracker
 
-## Getting Started
+**FinFlow** is a secure, scalable personal finance tracker built with **Next.js 16 (App Router)**, **TypeScript**, **MongoDB Atlas (Mongoose)**, and a custom financial SaaS CSS design system.
 
-First, run the development server:
+---
 
+## ✨ Features
+
+### 1. Landing Page & Authentication
+- **Modern SaaS Landing Page**: Interactive visual showcase, feature highlights, onboarding flow, and security breakdown.
+- **Secure Authentication**: Password hashing with `bcryptjs`, HttpOnly encrypted cookie sessions via `iron-session`, and IP-based rate limiting.
+- **Live Password Strength Meter**: Dynamic feedback and requirement checklist during registration.
+- **User Profile Management**: Manage display name, preferred currency, timezone, and update password with real-time verification.
+
+### 2. Financial Accounts & Balances
+- **Multi-Account Support**: Manage Cash, Bank accounts, UPI/Wallets, Credit Cards, and Other accounts in one unified hub.
+- **Real-Time Balances**: Accurate integer minor-unit arithmetic prevents floating-point inaccuracies.
+- **Account Actions**: Create, edit, search, filter by account type, and safely deactivate accounts without losing transaction history.
+
+### 3. Transaction Management
+- **Transaction Types**: Record Income (`↑`), Expenses (`↓`), and Account-to-Account Transfers (`↔`).
+- **Atomic Operations**: MongoDB session transactions guarantee that balances and transaction logs update or roll back atomically.
+- **Filtering & Search**: Filter by type, account, date range, and keyword search with server-side pagination.
+
+### 4. Interactive Dashboard
+- **Key Metrics Overview**: Real-time Total Balance, Income, Expenses, and Net Savings / Savings Rate with period comparison deltas.
+- **Cash Flow Trends**: Interactive Recharts AreaChart with custom tooltips and smooth gradients.
+- **Spending by Category**: Donut chart with category breakdown and color-coded legend.
+- **Quick Actions**: Add transactions directly from the dashboard modal without leaving the page.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Framework**: [Next.js 16](https://nextjs.org/) (App Router, Turbopack, Server Components)
+- **Language**: TypeScript (Strict Mode)
+- **Database & ODM**: MongoDB Atlas with [Mongoose 9](https://mongoosejs.com/)
+- **Validation**: [Zod 4](https://zod.dev/)
+- **Session Auth**: [iron-session 8](https://github.com/vvo/iron-session) (Encrypted HttpOnly cookies)
+- **Charts**: [Recharts 3](https://recharts.org/)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **Date Handling**: [date-fns](https://date-fns.org/)
+- **Styling**: Vanilla CSS Design Tokens with Inter Typography
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js 18.18+ or 20+
+- MongoDB database (MongoDB Atlas connection string or local MongoDB instance)
+
+### 1. Clone the repository
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/JKsdomain/Personal-finance-tracker-FinFlow.git
+cd Personal-finance-tracker-FinFlow
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Install dependencies
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Configure environment variables
+Create a `.env.local` file in the project root:
+```env
+MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/personal-finance-tracker?retryWrites=true&w=majority
+SESSION_SECRET=your-secure-32-characters-or-longer-session-secret
+NODE_ENV=development
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4. Run the development server
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) with your browser.
 
-## Learn More
+### 5. Build for production
+```bash
+npm run build
+npm run start
+```
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🔒 Security Principles
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. **Server-Side Data Scoping**: All database queries enforce `{ userId }` filter verification derived from the encrypted session cookie.
+2. **Minor Unit Arithmetic**: Monetary amounts are converted to integer minor units (paise/cents) before persistence to eliminate precision loss.
+3. **Password Security**: Passwords are salted and hashed using `bcryptjs` and never exposed in API responses or user models.
+4. **Rate Limiting**: LRU cache protects sensitive authentication routes against brute-force attempts.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📄 License
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project is licensed under the MIT License.
