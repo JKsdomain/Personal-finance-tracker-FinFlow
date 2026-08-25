@@ -67,10 +67,9 @@ export function Sidebar({ user }: SidebarProps) {
     },
     {
       label: 'Analytics',
-      href: '#',
+      href: '/analytics',
       icon: <BarChart2 size={20} />,
-      active: false,
-      comingSoon: true,
+      active: pathname.startsWith('/analytics'),
     },
     {
       label: 'Goals',

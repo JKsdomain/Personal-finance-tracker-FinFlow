@@ -28,6 +28,13 @@
 - **Spending by Category**: Donut chart with category breakdown and color-coded legend.
 - **Quick Actions**: Add transactions directly from the dashboard modal without leaving the page.
 
+### 5. EDA & Behavioral Analytics Engine (Module 4)
+- **Statistical Core**: Pure arithmetic and statistical calculations for mean, median, quartiles (Q1, Q2, Q3, IQR), percentiles (P25..P99), standard deviation, and rolling moving averages.
+- **Preprocessing Pipeline**: Temporal feature engineering, non-destructive duplicate detection heuristic, and transparent data quality metrics.
+- **Time Patterns & Behavioral Insights**: Weekday vs Weekend normalized spending comparison, Day-of-Week distribution, potential recurring pattern detector, and high-frequency category analysis.
+- **Statistical Distribution**: Quartile breakdown, dispersion metrics, and frequency histogram brackets.
+- **Account & Instrument Analytics**: Net cash flow by financial account and payment instrument breakdown.
+
 ---
 
 ## 🛠️ Tech Stack
