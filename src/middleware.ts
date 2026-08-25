@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 import { getIronSession } from 'iron-session';
 import { sessionOptions, type SessionData } from '@/lib/auth/session';
 
-const PROTECTED_PATHS = ['/dashboard', '/accounts', '/transactions', '/analytics', '/profile', '/settings'];
+const PROTECTED_PATHS = ['/dashboard', '/accounts', '/transactions', '/analytics', '/insights', '/profile', '/settings'];
 const AUTH_PATHS = ['/login', '/register', '/forgot-password'];
 
 export async function middleware(request: NextRequest) {
@@ -38,6 +38,7 @@ export const config = {
     '/accounts/:path*',
     '/transactions/:path*',
     '/analytics/:path*',
+    '/insights/:path*',
     '/profile/:path*',
     '/settings/:path*',
     '/login',

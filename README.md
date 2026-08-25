@@ -35,6 +35,14 @@
 - **Statistical Distribution**: Quartile breakdown, dispersion metrics, and frequency histogram brackets.
 - **Account & Instrument Analytics**: Net cash flow by financial account and payment instrument breakdown.
 
+### 6. Financial Insights & Anomaly Detection Engine (Module 5)
+- **Deterministic & Explainable Intelligence**: Transparent statistical detection using IQR rules, Z-Scores, category medians, moving averages, and period deltas (no opaque black-box AI).
+- **Multi-Signal Anomaly Detection**: Evaluates IQR boundaries (`Q3 + 1.5×IQR`), Z-Scores (`|z| >= 2.5σ`), category multipliers, and daily spending spikes to generate explainable confidence (`LOW`, `MEDIUM`, `HIGH`).
+- **Trend & Behavioral Observations**: Category-level spending increases/decreases, fastest-growing categories, largest absolute outlays, savings rate shifts, and normalized weekend disparities.
+- **Explainability Drawer & Evidence Matrix**: Inspect why any insight or anomaly was flagged, with supporting statistical evidence, historical baselines, and linked source transactions.
+- **Hybrid Lifecycle Management**: Dynamically computed intelligence combined with persisted user actions (`VIEWED`, `DISMISSED`, `RESOLVED`) using deterministic fingerprinting.
+- **Dashboard Intelligence Widget**: Top prioritized financial signals embedded directly on the main dashboard with quick navigation.
+
 ---
 
 ## 🛠️ Tech Stack

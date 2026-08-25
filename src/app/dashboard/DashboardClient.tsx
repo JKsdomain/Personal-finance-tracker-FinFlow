@@ -9,7 +9,9 @@ import {
   TrendingUp, TrendingDown, Wallet, PiggyBank,
   ArrowUpRight, ArrowDownRight, Plus, CreditCard,
   ArrowLeftRight, RefreshCw, PieChart as PieIcon,
+  Sparkles, AlertOctagon, ArrowRight,
 } from 'lucide-react';
+import Link from 'next/link';
 import { Header } from '@/components/layout/Header';
 import { MetricCardSkeleton, ChartSkeleton, TransactionRowSkeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/EmptyState';
@@ -20,6 +22,7 @@ import { formatAmount, formatTransactionDate, formatPercentage, getGreeting } fr
 import { fromMinorUnits } from '@/lib/utils/decimal';
 import { CURRENCY_SYMBOLS } from '@/lib/utils/categories';
 import type { SessionData } from '@/lib/auth/session';
+import type { InsightSummary } from '@/lib/services/intelligence/types';
 
 interface DashboardClientProps {
   user: SessionData;
@@ -85,6 +88,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
   const [categories, setCategories] = useState<{ category: string; amount: number; percentage: number; count: number }[]>([]);
   const [accounts, setAccounts] = useState<{ _id: string; name: string; type: string; currentBalance: number; currency: string }[]>([]);
   const [recentTx, setRecentTx] = useState<{ _id: string; description: string; type: string; amount: number; date: string; category?: string; accountId: { name: string } }[]>([]);
+  const [insightsSummary, setInsightsSummary] = useState<InsightSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showTxModal, setShowTxModal] = useState(false);
@@ -95,14 +99,15 @@ export default function DashboardClient({ user }: DashboardClientProps) {
     setLoading(true);
     setError('');
     try {
-      const [overviewRes, trendsRes, catsRes, accsRes] = await Promise.all([
+      const [overviewRes, trendsRes, catsRes, accsRes, insightsRes] = await Promise.all([
         fetch(`/api/dashboard/overview?period=${period}`),
         fetch(`/api/dashboard/trends?period=${period}`),
         fetch(`/api/dashboard/categories?period=${period}`),
         fetch(`/api/dashboard/accounts`),
+        fetch(`/api/insights/summary?period=${period}`),
       ]);
-      const [ov, tr, cat, acc] = await Promise.all([
-        overviewRes.json(), trendsRes.json(), catsRes.json(), accsRes.json(),
+      const [ov, tr, cat, acc, ins] = await Promise.all([
+        overviewRes.json(), trendsRes.json(), catsRes.json(), accsRes.json(), insightsRes.json(),
       ]);
       if (ov.success) setOverview(ov.data.overview);
       if (tr.success) setTrends(tr.data.trends);
@@ -111,6 +116,7 @@ export default function DashboardClient({ user }: DashboardClientProps) {
         setAccounts(acc.data.accounts);
         setRecentTx(acc.data.recentTransactions);
       }
+      if (ins.success) setInsightsSummary(ins.data);
     } catch {
       setError('Failed to load dashboard data.');
     } finally {
@@ -227,6 +233,49 @@ export default function DashboardClient({ user }: DashboardClientProps) {
               : 'No income data'}
           />
         </div>
+
+        {/* Financial Intelligence Preview Widget */}
+        {!loading && insightsSummary && insightsSummary.topInsights.length > 0 && (
+          <div className="dashboard-insights-widget animate-fade-in">
+            <div className="dashboard-insights-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Sparkles size={18} color="#8B5CF6" />
+                <h2 className="dashboard-insights-title">Financial Intelligence & Key Signals</h2>
+                {insightsSummary.warningCount > 0 && (
+                  <span className="badge badge-warning" style={{ fontSize: 11, padding: '2px 6px' }}>
+                    {insightsSummary.warningCount} Alerts
+                  </span>
+                )}
+              </div>
+              <Link href="/insights" className="dashboard-insights-link">
+                View All {insightsSummary.totalActive} Insights <ArrowRight size={14} />
+              </Link>
+            </div>
+
+            <div className="dashboard-insights-grid">
+              {insightsSummary.topInsights.slice(0, 3).map((insight) => (
+                <Link
+                  key={insight.id}
+                  href="/insights"
+                  className={`dashboard-insight-item ${
+                    insight.severity === 'WARNING' ? 'item-border-warning' : ''
+                  }`}
+                >
+                  <div className="dashboard-insight-meta">
+                    <span className="badge badge-neutral" style={{ fontSize: 10 }}>
+                      {insight.category.replace('_', ' ')}
+                    </span>
+                    {insight.severity === 'WARNING' && (
+                      <span className="badge badge-danger" style={{ fontSize: 10 }}>Warning</span>
+                    )}
+                  </div>
+                  <h3 className="dashboard-insight-title">{insight.title}</h3>
+                  <p className="dashboard-insight-msg">{insight.message}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Charts Row */}
         <div className="chart-grid">

@@ -8,6 +8,7 @@ import {
   CreditCard,
   ArrowLeftRight,
   BarChart2,
+  Sparkles,
   Target,
   Settings,
   HelpCircle,
@@ -70,6 +71,12 @@ export function Sidebar({ user }: SidebarProps) {
       href: '/analytics',
       icon: <BarChart2 size={20} />,
       active: pathname.startsWith('/analytics'),
+    },
+    {
+      label: 'Insights',
+      href: '/insights',
+      icon: <Sparkles size={20} />,
+      active: pathname.startsWith('/insights'),
     },
     {
       label: 'Goals',
