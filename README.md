@@ -61,6 +61,24 @@
 - **Upcoming Cash-Flow Timeline**: Chronological event projection across 30, 60, and 90-day forward horizons.
 - **Burden Ratio Analytics**: Computes expected income, expected expenses, net cash flow margin, and recurring expense burden ratios.
 
+### 10. Advanced Time-Series & Trend Analytics (Module 9)
+- **Continuous Zero-Filled Series**: Continuous chronological time-series generation for Daily, Weekly, and Monthly resolutions with explicit zero-filling for missing gaps.
+- **Sliding Rolling Averages**: 7-day, 14-day, and 30-day moving averages with deterministic trajectory direction (`UPWARD`, `STABLE`, `DOWNWARD`).
+- **Growth & Category Trajectories**: Safe Month-over-Month and Period-over-Period growth rates with category classifications (`STRONGLY_INCREASING`, `INCREASING`, `STABLE`, `DECREASING`, `STRONGLY_DECREASING`).
+- **Spending Volatility & Predictability**: Standard deviation and Coefficient of Variation ($CV = \sigma / \mu$) ranking predictable vs unpredictable expense outlays.
+- **Cyclical Seasonality**: Month-by-month cyclical deviation evaluation with strict data sufficiency guardrails (minimum 6–12 months threshold).
+- **Spending Momentum Indicator**: 30-day spending acceleration/deceleration vs prior 30-day period.
+- **Prioritized Trend Insights**: High-impact time-series intelligence cards with confidence scores and actionable recommendations.
+
+### 11. Financial Goals & Goal Analytics (Module 10)
+- **Goal Milestones & Tracking**: Set goals (Emergency Fund, Purchases, Travel, Debt Payoff) in integer minor units with contribution history logging.
+- **Realistic Savings Capacity**: Conservative monthly savings capacity estimation ($\text{Income} - \text{Essential Outflows} - \text{Recurring Commitments}$).
+- **Timeline Projections & Feasibility**: Projects completion dates and evaluates deadline feasibility (`AHEAD_OF_SCHEDULE`, `ON_TRACK`, `AT_RISK`, `BEHIND_SCHEDULE`, `OVERDUE`).
+- **Achievement Likelihood (0–100%)**: Multi-factor explainable probability score evaluating capacity coverage, contribution consistency, deadline buffer, and budget health.
+- **Spending Behavior Impact**: Identifies monthly savings gaps and recommends specific discretionary spending category trims (Dining, Shopping, Entertainment).
+- **Interactive What-If Scenario Simulator**: Non-destructive simulator testing the impact of extra monthly contributions, lump-sum deposits, and deadline adjustments.
+- **Portfolio Capacity Analysis**: Multi-goal demand vs capacity comparison with priority conflict warnings.
+
 ---
 
 ## 🛠️ Tech Stack

@@ -12,6 +12,7 @@ const PROTECTED_PATHS = [
   '/recurring',
   '/analytics',
   '/insights',
+  '/goals',
   '/profile',
   '/settings',
 ];
@@ -53,6 +54,7 @@ export const config = {
     '/recurring/:path*',
     '/analytics/:path*',
     '/insights/:path*',
+    '/goals/:path*',
     '/profile/:path*',
     '/settings/:path*',
     '/login',

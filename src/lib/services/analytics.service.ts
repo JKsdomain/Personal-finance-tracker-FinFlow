@@ -9,6 +9,13 @@ import { PreprocessingService, type RawTransactionDoc } from './analytics/prepro
 import { DescriptiveAnalyticsService } from './analytics/descriptive.service';
 import { TemporalAnalyticsService } from './analytics/temporal.service';
 import { BehavioralAnalyticsService } from './analytics/behavioral.service';
+import { TimeSeriesService, type TimeSeriesGranularity } from './analytics/time-series.service';
+import { RollingStatisticsService } from './analytics/rolling-statistics.service';
+import { GrowthAnalysisService } from './analytics/growth-analysis.service';
+import { VolatilityService } from './analytics/volatility.service';
+import { SeasonalityService } from './analytics/seasonality.service';
+import { SpendingMomentumService } from './analytics/spending-momentum.service';
+import { TrendInsightsGeneratorService } from './analytics/trend-insights-generator.service';
 
 export const AnalyticsService = {
   /**
@@ -350,6 +357,192 @@ export const AnalyticsService = {
       accountAnalytics,
       largeTransactions,
       dataQuality: dataset.dataQuality,
+      period: {
+        from: dateRange.from.toISOString(),
+        to: dateRange.to.toISOString(),
+        periodDays: dateRange.periodDays,
+      },
+    };
+  },
+
+  /**
+   * Module 9: Continuous Time-Series with Rolling Averages
+   */
+  async getTimeSeries(userId: string, query: AnalyticsQueryInput, windowSize = 7) {
+    const { dataset, dateRange } = await AnalyticsService.getPreprocessedDataset(userId, query);
+
+    let granularity: TimeSeriesGranularity = 'daily';
+    if (query.granularity && query.granularity !== 'auto') {
+      granularity = query.granularity as TimeSeriesGranularity;
+    } else {
+      if (dateRange.periodDays <= 31) granularity = 'daily';
+      else if (dateRange.periodDays <= 180) granularity = 'weekly';
+      else granularity = 'monthly';
+    }
+
+    const timeSeries = TimeSeriesService.generateTimeSeries(
+      dataset.transactions,
+      dateRange.from,
+      dateRange.to,
+      granularity
+    );
+
+    const rollingStats = RollingStatisticsService.calculateRollingAverages(
+      timeSeries.points,
+      windowSize
+    );
+
+    return {
+      timeSeries,
+      rollingStats,
+      period: {
+        from: dateRange.from.toISOString(),
+        to: dateRange.to.toISOString(),
+        periodDays: dateRange.periodDays,
+      },
+    };
+  },
+
+  /**
+   * Module 9: Period-over-Period & Category Growth Trajectories
+   */
+  async getGrowthAnalysis(userId: string, query: AnalyticsQueryInput) {
+    const { dataset, dateRange } = await AnalyticsService.getPreprocessedDataset(userId, query);
+
+    const timeSeries = TimeSeriesService.generateTimeSeries(
+      dataset.transactions,
+      dateRange.from,
+      dateRange.to,
+      'monthly'
+    );
+
+    const growth = GrowthAnalysisService.analyzeGrowth(timeSeries.points, dataset.transactions);
+
+    return {
+      growth,
+      period: {
+        from: dateRange.from.toISOString(),
+        to: dateRange.to.toISOString(),
+        periodDays: dateRange.periodDays,
+      },
+    };
+  },
+
+  /**
+   * Module 9: Spending Volatility & Predictability Analysis
+   */
+  async getVolatilityAnalysis(userId: string, query: AnalyticsQueryInput) {
+    const { dataset, dateRange } = await AnalyticsService.getPreprocessedDataset(userId, query);
+
+    const monthlySeries = TimeSeriesService.generateTimeSeries(
+      dataset.transactions,
+      dateRange.from,
+      dateRange.to,
+      'monthly'
+    );
+
+    const dailySeries = TimeSeriesService.generateTimeSeries(
+      dataset.transactions,
+      dateRange.from,
+      dateRange.to,
+      'daily'
+    );
+
+    const volatility = VolatilityService.analyzeVolatility(
+      monthlySeries.points,
+      dailySeries.points,
+      dataset.transactions
+    );
+
+    return {
+      volatility,
+      period: {
+        from: dateRange.from.toISOString(),
+        to: dateRange.to.toISOString(),
+        periodDays: dateRange.periodDays,
+      },
+    };
+  },
+
+  /**
+   * Module 9: Cyclical Seasonality Analysis
+   */
+  async getSeasonalityAnalysis(userId: string, query: AnalyticsQueryInput) {
+    const { dataset, dateRange } = await AnalyticsService.getPreprocessedDataset(userId, query);
+
+    const seasonality = SeasonalityService.analyzeSeasonality(dataset.transactions);
+
+    return {
+      seasonality,
+      period: {
+        from: dateRange.from.toISOString(),
+        to: dateRange.to.toISOString(),
+        periodDays: dateRange.periodDays,
+      },
+    };
+  },
+
+  /**
+   * Module 9: 30-Day Spending Momentum
+   */
+  async getSpendingMomentum(userId: string, query: AnalyticsQueryInput) {
+    const { dataset, dateRange } = await AnalyticsService.getPreprocessedDataset(userId, query);
+
+    const momentum = SpendingMomentumService.calculateMomentum(dataset.transactions);
+
+    return {
+      momentum,
+      period: {
+        from: dateRange.from.toISOString(),
+        to: dateRange.to.toISOString(),
+        periodDays: dateRange.periodDays,
+      },
+    };
+  },
+
+  /**
+   * Module 9: Comprehensive Prioritized Trend Insights
+   */
+  async getTrendInsights(userId: string, query: AnalyticsQueryInput) {
+    const { dataset, dateRange } = await AnalyticsService.getPreprocessedDataset(userId, query);
+
+    const dailySeries = TimeSeriesService.generateTimeSeries(
+      dataset.transactions,
+      dateRange.from,
+      dateRange.to,
+      'daily'
+    );
+
+    const monthlySeries = TimeSeriesService.generateTimeSeries(
+      dataset.transactions,
+      dateRange.from,
+      dateRange.to,
+      'monthly'
+    );
+
+    const rollingStats = RollingStatisticsService.calculateRollingAverages(dailySeries.points, 7);
+    const growth = GrowthAnalysisService.analyzeGrowth(monthlySeries.points, dataset.transactions);
+    const volatility = VolatilityService.analyzeVolatility(
+      monthlySeries.points,
+      dailySeries.points,
+      dataset.transactions
+    );
+    const seasonality = SeasonalityService.analyzeSeasonality(dataset.transactions);
+    const momentum = SpendingMomentumService.calculateMomentum(dataset.transactions);
+
+    const insights = TrendInsightsGeneratorService.generateTrendInsights({
+      timeSeries: dailySeries,
+      rollingStats,
+      growth,
+      volatility,
+      seasonality,
+      momentum,
+    });
+
+    return {
+      insights,
+      rollingStats,
+      momentum,
       period: {
         from: dateRange.from.toISOString(),
         to: dateRange.to.toISOString(),

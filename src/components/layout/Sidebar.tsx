@@ -101,10 +101,9 @@ export function Sidebar({ user }: SidebarProps) {
     },
     {
       label: 'Goals',
-      href: '#',
+      href: '/goals',
       icon: <Target size={20} />,
-      active: false,
-      comingSoon: true,
+      active: pathname.startsWith('/goals'),
     },
   ];
 

@@ -2,7 +2,17 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { PlusCircle, AlertTriangle, ArrowRight, RefreshCw, BarChart2 } from 'lucide-react';
+import {
+  PlusCircle,
+  AlertTriangle,
+  RefreshCw,
+  BarChart2,
+  Activity,
+  TrendingUp,
+  Gauge,
+  Sparkles,
+  Calendar,
+} from 'lucide-react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { AnalyticsHeader } from '@/components/analytics/AnalyticsHeader';
 import { AnalyticsFilters, type FilterState } from '@/components/analytics/AnalyticsFilters';
@@ -14,8 +24,22 @@ import { TransactionDistributionSection } from '@/components/analytics/Transacti
 import { BehavioralSummarySection } from '@/components/analytics/BehavioralSummarySection';
 import { AccountPaymentSection } from '@/components/analytics/AccountPaymentSection';
 import { AnalyticsSkeleton } from '@/components/analytics/AnalyticsSkeleton';
+
+// Module 9 Specialized Analytics Components
+import { RollingAveragesChart } from '@/components/analytics/RollingAveragesChart';
+import { GrowthAnalysisCard } from '@/components/analytics/GrowthAnalysisCard';
+import { VolatilityMatrixCard } from '@/components/analytics/VolatilityMatrixCard';
+import { SeasonalityChart } from '@/components/analytics/SeasonalityChart';
+import { SpendingMomentumCard } from '@/components/analytics/SpendingMomentumCard';
+import { TrendInsightsSection } from '@/components/analytics/TrendInsightsSection';
+
 import type { DescriptiveOverview, CategorySummary } from '@/lib/services/analytics/descriptive.service';
-import type { TrendPoint, WeekdayWeekendAnalysis, DayOfWeekPoint, PeriodComparisonResult } from '@/lib/services/analytics/temporal.service';
+import type {
+  TrendPoint,
+  WeekdayWeekendAnalysis,
+  DayOfWeekPoint,
+  PeriodComparisonResult,
+} from '@/lib/services/analytics/temporal.service';
 import type {
   StatisticalDistribution,
   BehavioralProfile,
@@ -24,6 +48,13 @@ import type {
   AccountAnalyticsSummary,
 } from '@/lib/services/analytics/behavioral.service';
 import type { DataQualityReport } from '@/lib/services/analytics/preprocessing.service';
+import type { TimeSeriesResult } from '@/lib/services/analytics/time-series.service';
+import type { RollingStatisticsResult } from '@/lib/services/analytics/rolling-statistics.service';
+import type { GrowthAnalysisResult } from '@/lib/services/analytics/growth-analysis.service';
+import type { VolatilityAnalysisResult } from '@/lib/services/analytics/volatility.service';
+import type { SeasonalityAnalysisResult } from '@/lib/services/analytics/seasonality.service';
+import type { SpendingMomentumResult } from '@/lib/services/analytics/spending-momentum.service';
+import type { TrendInsightItem } from '@/lib/services/analytics/trend-insights-generator.service';
 
 interface AnalyticsPayload {
   overview: DescriptiveOverview;
@@ -50,6 +81,11 @@ interface AnalyticsPayload {
   dataQuality: DataQualityReport;
 }
 
+interface AdvancedTimeSeriesData {
+  timeSeries: TimeSeriesResult;
+  rollingStats: RollingStatisticsResult;
+}
+
 interface AnalyticsClientProps {
   user: { name: string; email: string };
   accounts: { _id: string; name: string }[];
@@ -66,61 +102,115 @@ export function AnalyticsClient({ user, accounts }: AnalyticsClientProps) {
     granularity: 'auto',
   });
 
+  const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'TIME_SERIES' | 'GROWTH' | 'SEASONALITY' | 'ALL'>('ALL');
+  const [rollingWindow, setRollingWindow] = useState<number>(7);
+
   const [data, setData] = useState<AnalyticsPayload | null>(null);
+  const [timeSeriesData, setTimeSeriesData] = useState<AdvancedTimeSeriesData | null>(null);
+  const [growthData, setGrowthData] = useState<GrowthAnalysisResult | null>(null);
+  const [volatilityData, setVolatilityData] = useState<VolatilityAnalysisResult | null>(null);
+  const [seasonalityData, setSeasonalityData] = useState<SeasonalityAnalysisResult | null>(null);
+  const [momentumData, setMomentumData] = useState<SpendingMomentumResult | null>(null);
+  const [trendInsights, setTrendInsights] = useState<TrendInsightItem[]>([]);
+
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchAnalytics = useCallback(async (currentFilters: FilterState) => {
-    setIsLoading(true);
-    setError(null);
+  const fetchAnalytics = useCallback(
+    async (currentFilters: FilterState, windowSize: number) => {
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const params = new URLSearchParams();
-      params.set('period', currentFilters.period);
+      try {
+        const params = new URLSearchParams();
+        params.set('period', currentFilters.period);
 
-      if (currentFilters.period === 'custom') {
-        if (currentFilters.startDate) params.set('startDate', currentFilters.startDate);
-        if (currentFilters.endDate) params.set('endDate', currentFilters.endDate);
-      }
+        if (currentFilters.period === 'custom') {
+          if (currentFilters.startDate) params.set('startDate', currentFilters.startDate);
+          if (currentFilters.endDate) params.set('endDate', currentFilters.endDate);
+        }
 
-      if (currentFilters.accountIds.length > 0) {
-        params.set('accountIds', currentFilters.accountIds.join(','));
-      }
-      if (currentFilters.categories.length > 0) {
-        params.set('categories', currentFilters.categories.join(','));
-      }
-      if (currentFilters.transactionType !== 'ALL') {
-        params.set('transactionType', currentFilters.transactionType);
-      }
-      if (currentFilters.granularity !== 'auto') {
-        params.set('granularity', currentFilters.granularity);
-      }
+        if (currentFilters.accountIds.length > 0) {
+          params.set('accountIds', currentFilters.accountIds.join(','));
+        }
+        if (currentFilters.categories.length > 0) {
+          params.set('categories', currentFilters.categories.join(','));
+        }
+        if (currentFilters.transactionType !== 'ALL') {
+          params.set('transactionType', currentFilters.transactionType);
+        }
+        if (currentFilters.granularity !== 'auto') {
+          params.set('granularity', currentFilters.granularity);
+        }
 
-      const res = await fetch(`/api/analytics?${params.toString()}`);
-      const json = await res.json();
+        const queryStr = params.toString();
 
-      if (!res.ok || !json.success) {
-        throw new Error(json.error?.message || 'Failed to load financial analytics');
+        const [
+          mainRes,
+          tsRes,
+          growthRes,
+          volatilityRes,
+          seasonalityRes,
+          momentumRes,
+          insightsRes,
+        ] = await Promise.all([
+          fetch(`/api/analytics?${queryStr}`),
+          fetch(`/api/analytics/time-series?${queryStr}&window=${windowSize}`),
+          fetch(`/api/analytics/growth?${queryStr}`),
+          fetch(`/api/analytics/volatility?${queryStr}`),
+          fetch(`/api/analytics/seasonality?${queryStr}`),
+          fetch(`/api/analytics/momentum?${queryStr}`),
+          fetch(`/api/analytics/trend-insights?${queryStr}`),
+        ]);
+
+        const [
+          mainJson,
+          tsJson,
+          growthJson,
+          volatilityJson,
+          seasonalityJson,
+          momentumJson,
+          insightsJson,
+        ] = await Promise.all([
+          mainRes.json(),
+          tsRes.json(),
+          growthRes.json(),
+          volatilityRes.json(),
+          seasonalityRes.json(),
+          momentumRes.json(),
+          insightsRes.json(),
+        ]);
+
+        if (!mainRes.ok || !mainJson.success) {
+          throw new Error(mainJson.error?.message || 'Failed to load financial analytics');
+        }
+
+        setData(mainJson.data);
+        if (tsJson.success) setTimeSeriesData(tsJson.data);
+        if (growthJson.success) setGrowthData(growthJson.data.growth);
+        if (volatilityJson.success) setVolatilityData(volatilityJson.data.volatility);
+        if (seasonalityJson.success) setSeasonalityData(seasonalityJson.data.seasonality);
+        if (momentumJson.success) setMomentumData(momentumJson.data.momentum);
+        if (insightsJson.success) setTrendInsights(insightsJson.data.insights || []);
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'An unexpected error occurred');
+      } finally {
+        setIsLoading(false);
       }
-
-      setData(json.data);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'An unexpected error occurred');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+    },
+    []
+  );
 
   useEffect(() => {
-    fetchAnalytics(filters);
-  }, [filters, fetchAnalytics]);
+    fetchAnalytics(filters, rollingWindow);
+  }, [filters, rollingWindow, fetchAnalytics]);
 
   const handleFilterChange = (partial: Partial<FilterState>) => {
     setFilters((prev) => ({ ...prev, ...partial }));
   };
 
   const handleRefresh = () => {
-    fetchAnalytics(filters);
+    fetchAnalytics(filters, rollingWindow);
   };
 
   const hasZeroTransactions = !isLoading && data && data.overview.transactionCount === 0;
@@ -142,6 +232,62 @@ export function AnalyticsClient({ user, accounts }: AnalyticsClientProps) {
           accounts={accounts}
           isLoading={isLoading}
         />
+
+        {/* View Selection Tabs */}
+        {data && !hasZeroTransactions && (
+          <div className="flex items-center gap-2 mb-6 border-b border-border pb-2 overflow-x-auto">
+            <button
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                activeTab === 'ALL'
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'text-secondary hover:text-foreground hover:bg-surface-hover'
+              }`}
+              onClick={() => setActiveTab('ALL')}
+            >
+              All Analytics
+            </button>
+            <button
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                activeTab === 'OVERVIEW'
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'text-secondary hover:text-foreground hover:bg-surface-hover'
+              }`}
+              onClick={() => setActiveTab('OVERVIEW')}
+            >
+              <BarChart2 size={14} /> Overview & Breakdown
+            </button>
+            <button
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                activeTab === 'TIME_SERIES'
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'text-secondary hover:text-foreground hover:bg-surface-hover'
+              }`}
+              onClick={() => setActiveTab('TIME_SERIES')}
+            >
+              <Activity size={14} /> Rolling Averages & Momentum
+            </button>
+            <button
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                activeTab === 'GROWTH'
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'text-secondary hover:text-foreground hover:bg-surface-hover'
+              }`}
+              onClick={() => setActiveTab('GROWTH')}
+            >
+              <TrendingUp size={14} /> Growth & Volatility
+            </button>
+            <button
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                activeTab === 'SEASONALITY'
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'text-secondary hover:text-foreground hover:bg-surface-hover'
+              }`}
+              onClick={() => setActiveTab('SEASONALITY')}
+            >
+              <Sparkles size={14} /> Seasonality & Insights
+            </button>
+          </div>
+        )}
 
         {/* Error State */}
         {error && (
@@ -196,55 +342,98 @@ export function AnalyticsClient({ user, accounts }: AnalyticsClientProps) {
 
         {/* Main Analytics Content */}
         {data && !hasZeroTransactions && (
-          <div className="analytics-sections-container">
+          <div className="analytics-sections-container space-y-6">
+            {/* Top Prioritized Trend Insights */}
+            {(activeTab === 'ALL' || activeTab === 'SEASONALITY') && trendInsights.length > 0 && (
+              <TrendInsightsSection insights={trendInsights} />
+            )}
+
             {/* 1. Overview Metric Cards */}
-            <AnalyticsOverviewCards
-              overview={data.overview}
-              comparison={data.comparison}
-              isLoading={isLoading}
-            />
+            {(activeTab === 'ALL' || activeTab === 'OVERVIEW') && (
+              <>
+                <AnalyticsOverviewCards
+                  overview={data.overview}
+                  comparison={data.comparison}
+                  isLoading={isLoading}
+                />
+                <SpendingTrendChart
+                  trends={data.trends}
+                  granularity={data.granularity}
+                  isLoading={isLoading}
+                />
+              </>
+            )}
 
-            {/* 2. Spending & Cash Flow Trend Chart */}
-            <SpendingTrendChart
-              trends={data.trends}
-              granularity={data.granularity}
-              isLoading={isLoading}
-            />
+            {/* 2. Module 9: Rolling Averages & Spending Momentum */}
+            {(activeTab === 'ALL' || activeTab === 'TIME_SERIES') && (
+              <>
+                <RollingAveragesChart
+                  timeSeries={timeSeriesData?.timeSeries}
+                  rollingStats={timeSeriesData?.rollingStats}
+                  windowSize={rollingWindow}
+                  onWindowChange={setRollingWindow}
+                />
+                <SpendingMomentumCard momentumData={momentumData || undefined} />
+              </>
+            )}
 
-            {/* 3. Category Spending Breakdown & Concentration */}
-            <CategoryAnalysisSection
-              categories={data.categories}
-              concentrationSummary={data.overview.categoryConcentration.summaryText}
-              isLoading={isLoading}
-            />
+            {/* 3. Module 9: Growth & Volatility Analysis */}
+            {(activeTab === 'ALL' || activeTab === 'GROWTH') && (
+              <>
+                <GrowthAnalysisCard growthData={growthData || undefined} />
+                <VolatilityMatrixCard volatilityData={volatilityData || undefined} />
+              </>
+            )}
 
-            {/* 4. Time Patterns: Weekday vs Weekend & Day of Week */}
-            <TimePatternsSection
-              weekdayWeekend={data.weekdayWeekend}
-              dayOfWeek={data.dayOfWeek}
-              isLoading={isLoading}
-            />
+            {/* 4. Module 9: Seasonality */}
+            {(activeTab === 'ALL' || activeTab === 'SEASONALITY') && (
+              <SeasonalityChart seasonalityData={seasonalityData || undefined} />
+            )}
 
-            {/* 5. Statistical Distribution & Quartiles */}
-            <TransactionDistributionSection
-              distribution={data.distribution}
-              isLoading={isLoading}
-            />
+            {/* 5. Category Spending Breakdown & Concentration */}
+            {(activeTab === 'ALL' || activeTab === 'OVERVIEW') && (
+              <CategoryAnalysisSection
+                categories={data.categories}
+                concentrationSummary={data.overview.categoryConcentration.summaryText}
+                isLoading={isLoading}
+              />
+            )}
 
-            {/* 6. Behavioral Summary & Recurring Patterns */}
-            <BehavioralSummarySection
-              profile={data.profile}
-              recurringPatterns={data.recurringPatterns}
-              largeTransactions={data.largeTransactions}
-              isLoading={isLoading}
-            />
+            {/* 6. Time Patterns: Weekday vs Weekend & Day of Week */}
+            {(activeTab === 'ALL' || activeTab === 'OVERVIEW') && (
+              <TimePatternsSection
+                weekdayWeekend={data.weekdayWeekend}
+                dayOfWeek={data.dayOfWeek}
+                isLoading={isLoading}
+              />
+            )}
 
-            {/* 7. Account Activity & Payment Instruments */}
-            <AccountPaymentSection
-              accounts={data.accountAnalytics}
-              paymentMethods={data.paymentMethods}
-              isLoading={isLoading}
-            />
+            {/* 7. Statistical Distribution & Quartiles */}
+            {(activeTab === 'ALL' || activeTab === 'OVERVIEW') && (
+              <TransactionDistributionSection
+                distribution={data.distribution}
+                isLoading={isLoading}
+              />
+            )}
+
+            {/* 8. Behavioral Summary & Recurring Patterns */}
+            {(activeTab === 'ALL' || activeTab === 'OVERVIEW') && (
+              <BehavioralSummarySection
+                profile={data.profile}
+                recurringPatterns={data.recurringPatterns}
+                largeTransactions={data.largeTransactions}
+                isLoading={isLoading}
+              />
+            )}
+
+            {/* 9. Account Activity & Payment Instruments */}
+            {(activeTab === 'ALL' || activeTab === 'OVERVIEW') && (
+              <AccountPaymentSection
+                accounts={data.accountAnalytics}
+                paymentMethods={data.paymentMethods}
+                isLoading={isLoading}
+              />
+            )}
           </div>
         )}
       </div>
