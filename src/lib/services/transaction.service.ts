@@ -5,6 +5,7 @@ import Account from '@/lib/db/models/Account';
 import { Errors } from '@/lib/utils/errors';
 import { toMinorUnits, addMinorUnits, subtractMinorUnits } from '@/lib/utils/decimal';
 import { isValidCategory, isValidSubcategory } from '@/lib/utils/categories';
+import { CategorizationEngine } from './categories/categorization.engine';
 import type {
   TransactionCreateInput,
   TransactionUpdateInput,
@@ -103,18 +104,21 @@ export const TransactionService = {
     });
     if (!sourceAccount) throw Errors.notFound('Account');
 
-    // Business validation: category/subcategory consistency
-    if (input.type !== 'TRANSFER' && input.category) {
-      const validCat = isValidCategory(input.type as 'INCOME' | 'EXPENSE', input.category);
-      if (!validCat) throw Errors.validation('Invalid category for this transaction type');
+    // Auto-categorization via rule engine if category is not explicitly passed
+    let assignedCategory = input.category;
+    let assignedSubcategory = input.subcategory;
 
-      if (input.subcategory) {
-        const validSub = isValidSubcategory(
-          input.type as 'INCOME' | 'EXPENSE',
-          input.category,
-          input.subcategory
-        );
-        if (!validSub) throw Errors.validation('Subcategory does not belong to the selected category');
+    if (input.type !== 'TRANSFER' && !assignedCategory) {
+      const matched = await CategorizationEngine.evaluate(userId, {
+        description: input.description,
+        notes: input.notes,
+        paymentMethod: input.paymentMethod,
+      });
+      if (matched) {
+        assignedCategory = matched.category;
+        if (!assignedSubcategory && matched.subcategory) {
+          assignedSubcategory = matched.subcategory;
+        }
       }
     }
 
@@ -136,8 +140,8 @@ export const TransactionService = {
             type: input.type,
             amount: amountMinor,
             date: new Date(input.date),
-            category: input.type === 'TRANSFER' ? 'Transfer' : input.category,
-            subcategory: input.subcategory,
+            category: input.type === 'TRANSFER' ? 'Transfer' : assignedCategory || (input.type === 'INCOME' ? 'Other Income' : 'Other Expense'),
+            subcategory: assignedSubcategory,
             paymentMethod: input.paymentMethod,
             description: input.description,
             tags: input.tags || [],

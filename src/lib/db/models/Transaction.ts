@@ -58,7 +58,8 @@ const TransactionSchema = new Schema<ITransaction>(
     },
     category: {
       type: String,
-      enum: [...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES, 'Transfer'],
+      trim: true,
+      maxlength: 100,
     },
     subcategory: {
       type: String,

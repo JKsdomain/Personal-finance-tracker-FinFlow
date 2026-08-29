@@ -43,6 +43,24 @@
 - **Hybrid Lifecycle Management**: Dynamically computed intelligence combined with persisted user actions (`VIEWED`, `DISMISSED`, `RESOLVED`) using deterministic fingerprinting.
 - **Dashboard Intelligence Widget**: Top prioritized financial signals embedded directly on the main dashboard with quick navigation.
 
+### 7. Advanced Category Management & Rules (Module 6)
+- **Hierarchical Categories**: Multi-level parent-child categorization tree with automatic seeding of standard defaults for new users.
+- **Essential vs. Discretionary Classification**: Tag categories as Needs (`ESSENTIAL`), Wants (`DISCRETIONARY`), or Neutral (`OTHER`) with real-time analytical ratio tracking.
+- **Priority-Based Rule Engine**: Automatic transaction categorization engine evaluating description, notes, and payment methods against `CONTAINS`, `EQUALS`, `STARTS_WITH`, `ENDS_WITH`, or `REGEX` conditions.
+- **Non-Destructive Deletion**: Automatic transaction audit preventing data loss by archiving active category associations.
+
+### 8. Budget Management & Budget Analytics (Module 7)
+- **Category-Linked Monthly Budgets**: Set spending limits per category in integer minor units with uniqueness constraints.
+- **Daily Spending Velocity & Projections**: Real-time spending velocity calculation (`actual / daysElapsed`) and projected month-end outlay (`velocity × daysInMonth`).
+- **Intelligent Health Classification**: Contextual categorization into `SAFE`, `WARNING` (pacing faster than monthly timeframe), `CRITICAL` (>=85% spent with days remaining), and `OVER_BUDGET`.
+- **Budget vs. Actual Visuals**: Responsive Recharts bar chart comparisons and actionable insight recommendations.
+
+### 9. Recurring Transactions & Cash-Flow Planning (Module 8)
+- **Commitments & Inflows**: Track recurring subscriptions, rent, loan EMIs, and salaries across Weekly, Monthly, Quarterly, and Yearly frequencies.
+- **Recurrence Pattern Detection**: Statistical detection engine identifying repeated merchant transactions, evaluating amount variance and date intervals to propose confidence-scored suggestions.
+- **Upcoming Cash-Flow Timeline**: Chronological event projection across 30, 60, and 90-day forward horizons.
+- **Burden Ratio Analytics**: Computes expected income, expected expenses, net cash flow margin, and recurring expense burden ratios.
+
 ---
 
 ## 🛠️ Tech Stack

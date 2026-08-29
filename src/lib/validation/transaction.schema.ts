@@ -27,7 +27,7 @@ export const transactionCreateSchema = z
       }, 'Please enter a valid date'),
     accountId: z.string().min(1, 'Account is required'),
     destinationAccountId: z.string().optional(),
-    category: z.enum(ALL_CATEGORIES as [string, ...string[]]).optional(),
+    category: z.string().trim().max(100).optional(),
     subcategory: z.string().trim().max(100).optional(),
     paymentMethod: z.enum(PAYMENT_METHODS).optional(),
     description: z
@@ -75,7 +75,7 @@ export const transactionUpdateSchema = z.object({
       return !isNaN(d.getTime());
     }, 'Please enter a valid date')
     .optional(),
-  category: z.enum(ALL_CATEGORIES as [string, ...string[]]).optional(),
+  category: z.string().trim().max(100).optional(),
   subcategory: z.string().trim().max(100).optional(),
   paymentMethod: z.enum(PAYMENT_METHODS).optional(),
   description: z.string().trim().min(1).max(255).optional(),

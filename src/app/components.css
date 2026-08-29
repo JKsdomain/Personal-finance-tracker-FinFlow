@@ -2171,4 +2171,130 @@
   box-shadow: var(--shadow-md);
 }
 
+/* ==========================================================================
+   Module 6: Category Management & Rules Styles
+   ========================================================================== */
+
+.category-tree-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.category-tree-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+  transition: border-color var(--transition-fast);
+}
+
+.category-tree-card:hover {
+  border-color: #CBD5E1;
+}
+
+.category-row-parent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #F8FAFC;
+}
+
+.category-row-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.category-color-badge {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.category-name-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.category-subs-count {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  margin-left: 4px;
+}
+
+.category-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.category-subs-list {
+  padding: 8px 16px 12px 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px dashed var(--color-border);
+  background: var(--color-surface);
+}
+
+.category-row-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: #F8FAFC;
+}
+
+.category-sub-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* ==========================================================================
+   Module 8: Cash Flow Timeline Styles
+   ========================================================================== */
+
+.cash-flow-timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.timeline-event-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: #F8FAFC;
+  transition: all var(--transition-fast);
+}
+
+.timeline-event-card:hover {
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.timeline-date-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 48px;
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+
 

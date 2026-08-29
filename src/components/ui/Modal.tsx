@@ -7,12 +7,13 @@ interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
+  subtitle?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
   size?: 'sm' | 'md' | 'lg';
 }
 
-export function Modal({ isOpen, onClose, title, children, footer, size = 'md' }: ModalProps) {
+export function Modal({ isOpen, onClose, title, subtitle, children, footer, size = 'md' }: ModalProps) {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -47,9 +48,16 @@ export function Modal({ isOpen, onClose, title, children, footer, size = 'md' }:
     >
       <div className="modal" style={{ maxWidth: maxWidths[size] }}>
         <div className="modal-header">
-          <h2 id="modal-title" className="modal-title">
-            {title}
-          </h2>
+          <div>
+            <h2 id="modal-title" className="modal-title">
+              {title}
+            </h2>
+            {subtitle && (
+              <p style={{ fontSize: 13, color: 'var(--color-text-muted)', margin: '2px 0 0 0' }}>
+                {subtitle}
+              </p>
+            )}
+          </div>
           <button
             className="modal-close-btn"
             onClick={onClose}
